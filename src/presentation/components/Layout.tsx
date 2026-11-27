@@ -36,7 +36,7 @@ export function Layout() {
             ? ` › Đề xuất ${params.get('id')}`
             : ` › Chi tiết phiếu ${pathname === '/inbound' ? 'nhập' : 'xuất'} kho`,
     edit: ` › Sửa phiếu ${pathname === '/inbound' ? 'nhập' : 'xuất'} kho`,
-    record: pathname === '/inbound' ? 'Ghi nhận nhập kho' : 'Xác nhận xuất kho',
+    record: pathname === '/inbound' ? ' › Ghi nhận nhập kho' : ' › Xác nhận xuất kho',
   };
   useEffect(() => {
     window.scrollTo(0, 0);

@@ -36,23 +36,6 @@ export function Dashboard() {
       (branch === 'all' || s.branchId === branch) &&
       s.quantity < (db!.materials.find((m) => m.id === s.materialId)?.minimum || 0),
   );
-  const confirmedAmount = db!.proposals
-    .filter(
-      (p) =>
-        p.kind === 'adjustment' &&
-        p.status === 'approved' &&
-        allowed(p.branchId) &&
-        (branch === 'all' || p.branchId === branch) &&
-        (p.decidedAt || p.date).slice(0, 10) >= from &&
-        (p.decidedAt || p.date).slice(0, 10) <= to,
-    )
-    .flatMap((p) => p.adjustments || [])
-    .reduce(
-      (sum, a) =>
-        sum +
-        Math.max(0, -a.delta) * (db!.materials.find((m) => m.id === a.materialId)?.price || 0),
-      0,
-    );
   const inbound = db!.movements.filter(
     (m) =>
       m.kind === 'inbound' && allowed(m.branchId) && ['receiving', 'backorder'].includes(m.status),
@@ -117,12 +100,6 @@ export function Dashboard() {
                 {low.length} <small>nguyên vật liệu</small>
               </strong>
               <a href="#low">Xem cảnh báo bên dưới ↓</a>
-            </div>
-            <div className="metric">
-              <p>Giá trị hao hụt đã xác nhận</p>
-              <strong>
-                {fmt(confirmedAmount)} <small>₫</small>
-              </strong>
             </div>
           </>
         ) : (

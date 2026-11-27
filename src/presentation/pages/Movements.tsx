@@ -477,7 +477,7 @@ function MovementForm({
               ...(!inbound ? ['Tồn khả dụng'] : []),
               inbound ? 'Số lượng đặt *' : 'Xuất dự kiến *'
             ]}
-            empty={!m.lines.length}
+            empty={inbound && !m.lines.length}
             emptySubject="nguyên vật liệu"
           >
             {m.lines.map((l) => (

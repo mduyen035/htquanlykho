@@ -205,7 +205,7 @@ export function ApprovalDetail({
       {decision && (
         <Confirm
           title="Thông báo"
-          message={`Đề xuất ${label}. Vui lòng nhập lý do từ chối!`}
+          message={`Vui lòng nhập lý do từ chối!`}
           reasonRequired
           reasonLabel="Lý do từ chối *"
           cancelLabel="Hủy"
@@ -230,10 +230,20 @@ export function Approvals() {
   const view = useScreen();
   const [branch, setBranch] = useState('all'),
     [status, setStatus] = useState('all'),
+    [targetFilters, setTargetFilters] = useState({ recipe: 'all', material: 'all' }),
     [history, setHistory] = useState(false);
   const proposalKind = Object.keys(proposalNames).includes(kind)
     ? (kind as ProposalKind)
     : 'adjustment';
+  const isTargetApproval = proposalKind === 'recipe' || proposalKind === 'material';
+  const targetFilter = isTargetApproval ? targetFilters[proposalKind] : 'all';
+  const targetOptions = isTargetApproval
+    ? [...new Map(
+        db!.proposals
+          .filter((p) => p.kind === proposalKind)
+          .map((p) => [p.targetId, p.recipe?.name || p.material?.name || p.targetId] as const),
+      ).entries()].sort((a, b) => a[1].localeCompare(b[1], 'vi'))
+    : [];
   const selected = db!.proposals.find((p) => p.id === view.id && p.kind === proposalKind);
   if (view.screen === 'detail' && selected)
     return <ApprovalDetail proposal={selected} onClose={view.close} />;
@@ -241,7 +251,9 @@ export function Approvals() {
     .filter(
       (p) =>
         p.kind === proposalKind &&
-        (branch === 'all' || p.branchId === branch) &&
+        (isTargetApproval
+          ? targetFilter === 'all' || p.targetId === targetFilter
+          : branch === 'all' || p.branchId === branch) &&
         (status === 'all' || p.status === status) &&
         (!history || p.status !== 'pending'),
     )
@@ -267,7 +279,24 @@ export function Approvals() {
         </button>
       </Heading>
       <div className="filters">
-        <BranchSelect value={branch} onChange={setBranch} />
+        {isTargetApproval ? (
+          <Select
+            aria-label={proposalKind === 'recipe' ? 'Món đồ uống' : 'Nguyên vật liệu'}
+            value={targetFilter}
+            onChange={(e) =>
+              setTargetFilters({ ...targetFilters, [proposalKind]: e.target.value })
+            }
+          >
+            <option value="all">
+              {proposalKind === 'recipe' ? 'Món đồ uống' : 'Nguyên vật liệu'}: Tất cả
+            </option>
+            {targetOptions.map(([id, name]) => (
+              <option key={id} value={id}>{name}</option>
+            ))}
+          </Select>
+        ) : (
+          <BranchSelect value={branch} onChange={setBranch} />
+        )}
         <Select aria-label="Trạng thái" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="all">Trạng thái: Tất cả</option>
           <option value="pending">Chờ phê duyệt</option>

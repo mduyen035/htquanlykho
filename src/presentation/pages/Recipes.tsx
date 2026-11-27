@@ -28,6 +28,9 @@ export function Recipes() {
   const [edit, setEdit] = useState<Recipe | null>(null);
   const [detail, setDetail] = useState<Recipe | null>(null);
   const [remove, setRemove] = useState<Recipe | null>(null);
+  const categories = [...new Set(db!.recipes.filter((r) => r.active).map((r) => r.category))]
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b, 'vi'));
   const rows = db!.recipes.filter(
     (r) =>
       r.active && (category === 'all' || category === r.category) && matches(query, r.id, r.name),
@@ -41,8 +44,9 @@ export function Recipes() {
           onChange={(e) => setCategory(e.target.value)}
         >
           <option value="all">Nhóm món đồ uống: Tất cả</option>
-          <option>Espresso</option>
-          <option>Trà sữa</option>
+          {categories.map((item) => (
+            <option key={item} value={item}>{item}</option>
+          ))}
         </Select>
         <Search value={query} onChange={setQuery} />
         <button
@@ -51,7 +55,7 @@ export function Recipes() {
             setEdit({
               id: newId('MON'),
               name: '',
-              category: 'Espresso',
+              category: '',
               version: 0,
               active: true,
               note: '',
@@ -222,10 +226,11 @@ function RecipeForm({ recipe, onClose }: { recipe: Recipe; onClose: () => void }
               />
             </Field>
             <Field label="Loại món *">
-              <Select value={r.category} onChange={(e) => setR({ ...r, category: e.target.value })}>
-                <option>Espresso</option>
-                <option>Trà sữa</option>
-              </Select>
+              <input
+                required
+                value={r.category}
+                onChange={(e) => setR({ ...r, category: e.target.value })}
+              />
             </Field>
           </div>
         </Panel>
@@ -237,8 +242,6 @@ function RecipeForm({ recipe, onClose }: { recipe: Recipe; onClose: () => void }
           </div>
           <Table
             headers={['Tên nguyên vật liệu', 'Định lượng *', 'Đơn vị', '']}
-            empty={!r.lines.length}
-            emptySubject="nguyên vật liệu"
           >
             {r.lines.map((l) => (
               <tr key={l.materialId}>
@@ -300,6 +303,7 @@ function RecipeForm({ recipe, onClose }: { recipe: Recipe; onClose: () => void }
           onCancel={() => setCancel(true)}
           disabled={
             !r.name.trim() ||
+            !r.category.trim() ||
             !r.lines.length ||
             !r.lines.every((l) => Number.isFinite(l.quantity) && l.quantity > 0) ||
             (!!r.version && (!changed || !r.note.trim()))

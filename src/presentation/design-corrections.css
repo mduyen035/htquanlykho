@@ -195,9 +195,31 @@ dialog {
   margin-top: px;
 }
 .recipe-form-dialog {
-  width: 616px;
+  width: 540px;
   background: var(--canvas);
   border-radius: 0;
+}
+.recipe-form-dialog .table-wrap {
+  max-height: 240px;
+  overflow-y: auto;
+}
+.recipe-form-dialog .table-wrap table {
+  min-width: 0;
+  table-layout: fixed;
+}
+.recipe-form-dialog .table-wrap th,
+.recipe-form-dialog .table-wrap td {
+  height: auto;
+  padding: 8px;
+  overflow-wrap: anywhere;
+}
+.recipe-form-dialog .table-wrap th:nth-child(1) { width: 42%; }
+.recipe-form-dialog .table-wrap th:nth-child(2) { width: 27%; }
+.recipe-form-dialog .table-wrap th:nth-child(3) { width: 19%; }
+.recipe-form-dialog .table-wrap th:nth-child(4) { width: 12%; }
+.recipe-form-dialog .table-wrap td input {
+  width: 100%;
+  min-width: 0;
 }
 .recipe-detail-dialog {
   width: 868px;
@@ -410,8 +432,15 @@ dialog {
   width: 44%;
 }
 .low-panel {
-  width: 64%;
+  width: 100%;
   min-width: 0;
+}
+.dashboard.owner .low-panel table {
+  table-layout: fixed;
+}
+.dashboard.owner .low-panel th,
+.dashboard.owner .low-panel td {
+  overflow-wrap: anywhere;
 }
 .manager-alert-panel {
   width: 100%;

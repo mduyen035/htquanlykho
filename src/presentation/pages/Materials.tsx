@@ -245,12 +245,12 @@ export function Materials() {
       {remove && (
         <Confirm
           title=""
-          message={`Bạn có chắc chắn muốn xóa/ngừng sử dụng nguyên vật liệu ${remove.id} · ${remove.name}?`}
+          message={`Bạn có chắc chắn muốn xóa nguyên vật liệu này? Vui lòng nhập lý do xóa để tiếp tục.`}
           onClose={() => setRemove(null)}
           confirmLabel="Xác nhận"
-          cancelLabel="Hủy"
+          cancelLabel="Quay lại"
           reasonRequired
-          reasonLabel="Lý do xóa *"
+          reasonLabel=""
           onConfirm={async (reason) => {
             if (
               await run(
