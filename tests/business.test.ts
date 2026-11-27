@@ -83,6 +83,33 @@ describe('Approval and material lifecycle', () => {
   });
 });
 describe('Warehouse transactions', () => {
+  it('changes an unexecuted export to transfer and back with matching approval state', () => {
+    const db = seed();
+    const original = db.movements.find((m) => m.id === 'PXK-0012')!;
+    const transfer = executeCommand(
+      db,
+      {
+        type: 'saveMovement',
+        movement: { ...original, type: 'transfer', destinationId: 'st' },
+        editing: true,
+      },
+      manager,
+    );
+    expect(transfer.movements.find((m) => m.id === original.id)?.status).toBe('pending');
+    expect(transfer.proposals.some((p) => p.targetId === original.id && p.status === 'pending')).toBe(true);
+    const updated = transfer.movements.find((m) => m.id === original.id)!;
+    const internal = executeCommand(
+      transfer,
+      {
+        type: 'saveMovement',
+        movement: { ...updated, type: 'internal', destinationId: undefined },
+        editing: true,
+      },
+      manager,
+    );
+    expect(internal.movements.find((m) => m.id === original.id)?.status).toBe('ready');
+    expect(internal.proposals.some((p) => p.targetId === original.id && p.status === 'pending')).toBe(false);
+  });
   it('creation and approval never increase stock', () => {
     const db = seed();
     const movement = { ...db.movements[0], id: 'NEW', branchId: manager.branchId };

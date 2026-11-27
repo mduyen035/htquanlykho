@@ -426,8 +426,12 @@ function MovementForm({
                 <Field label="Loại xuất kho *">
                   <Select
                     value={m.type}
-                    disabled={editing}
-                    onChange={(e) => change({ type: e.target.value as Movement['type'] })}
+                    onChange={(e) =>
+                      change({
+                        type: e.target.value as Movement['type'],
+                        destinationId: undefined,
+                      })
+                    }
                   >
                     <option value="internal">Sử dụng nội bộ</option>
                     <option value="transfer">Điều chuyển</option>

@@ -41,7 +41,7 @@ export const stockOf = (db: Database, branchId: string, materialId: string) =>
   db.stocks.find((s) => s.branchId === branchId && s.materialId === materialId)?.quantity ?? 0;
 export const editableMovement = (m: Movement) =>
   m.status === 'pending' ||
-  (m.kind === 'outbound' && m.type === 'internal' && m.status === 'ready');
+  (m.kind === 'outbound' && m.status === 'ready');
 export function loss(theoretical: number, actual: number, allowance: number) {
   const difference = Math.round((theoretical - actual) * 1e6) / 1e6;
   return {

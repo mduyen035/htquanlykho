@@ -255,7 +255,25 @@ export function executeCommand(source: Database, command: Command, user: User): 
           creator: previous.creator,
         });
         const p = db.proposals.find((p) => p.targetId === m.id && p.status === 'pending');
-        if (p) p.reason = m.reason || m.note;
+        if (m.kind === 'outbound') {
+          const needsApproval = m.type === 'transfer' && user.role !== 'owner';
+          previous.status = needsApproval ? 'pending' : 'ready';
+          if (needsApproval && !p)
+            proposal(db, user, {
+              kind: 'movement',
+              branchId: m.branchId,
+              targetId: m.id,
+              operation: 'update',
+              reason: m.reason || m.note,
+            });
+          if (!needsApproval && p) {
+            p.status = 'rejected';
+            p.decisionReason = 'Phiếu đã đổi sang sử dụng nội bộ.';
+            p.decidedBy = user.name;
+            p.decidedAt = now();
+          }
+        }
+        if (p && p.status === 'pending') p.reason = m.reason || m.note;
       } else {
         assert(!db.movements.some((x) => x.id === m.id), 'Mã phiếu đã tồn tại.');
         const status = m.kind === 'inbound' || m.type === 'transfer' ? 'pending' : 'ready';
