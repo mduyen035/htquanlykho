@@ -167,6 +167,10 @@ export function seed(): Database {
   const db: Database = {
     branches: [
       { id: 'hc', name: 'Trình - Hải Châu' },
+      { id: 'nht', name: 'Trình - Nguyễn Hữu Thọ' },
+      { id: 'bd', name: 'Trình - Bạch Đằng' },
+      { id: 'aeon', name: 'Trình - Aeon Mall' },
+      { id: 'qt293', name: 'Trình - Quảng Trường 29/3' },
       { id: 'st', name: 'Trình - Sơn Trà' },
       { id: 'tk', name: 'Trình - Thanh Khê' },
       { id: 'nhs', name: 'Trình - Ngũ Hành Sơn' },

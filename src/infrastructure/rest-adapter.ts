@@ -61,9 +61,10 @@ export class BackendInventoryAdapter {
       ]);
     const me = await this.get<Row>('/auth/me', signal);
     const management = me.role !== 'nhanvien';
-    const [approvals, sales] = await Promise.all([
+    const [approvals, sales, destinations] = await Promise.all([
       management ? this.get<Row[]>('/approvals', signal) : Promise.resolve([]),
       management ? this.get<Row[]>('/sales-imports', signal) : Promise.resolve([]),
+      management ? this.get<Row[]>('/branches/destinations', signal).catch(() => []) : Promise.resolve([]),
     ]);
     this.branches = branches.map((b) => b.id);
     this.materials = new Map(materials.map((m) => [m.code, m.id]));
@@ -386,7 +387,7 @@ export class BackendInventoryAdapter {
       if (proposals.some((p) => p.targetId === count.id && p.status === 'pending'))
         count.handlingStatus = 'pendingApproval';
     return {
-      branches: branches.map((b) => ({ id: b.id, name: b.name })),
+      branches: [...new Map([...branches, ...destinations].map((b) => [b.id, { id: b.id, name: b.name }])).values()],
       materials: materialView,
       stocks,
       movements,
