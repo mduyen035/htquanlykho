@@ -414,8 +414,8 @@ dialog {
   min-width: 0;
 }
 .manager-alert-panel {
-  width: 390px;
-  max-width: 100%;
+  width: 100%;
+  min-width: 0;
 }
 .manager-alert-panel .panel-heading {
   margin-bottom: 0;

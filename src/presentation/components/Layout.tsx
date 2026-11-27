@@ -103,7 +103,7 @@ export function Layout() {
           </button>
           {warehouse && (
             <>
-              {link('/materials', 'Nguyên vật liệu', true)}
+              {user!.role !== 'staff' && link('/materials', 'Nguyên vật liệu', true)}
               {link('/inbound', 'Nhập kho', true)}
               {link('/outbound', 'Xuất kho', true)}
               {link('/counts', 'Kiểm kê định kỳ', true)}

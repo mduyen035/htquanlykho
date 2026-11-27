@@ -17,7 +17,7 @@ function AppRoutes() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Dashboard />} />
-        <Route path="materials" element={<Materials />} />
+        {user.role !== 'staff' && <Route path="materials" element={<Materials />} />}
         <Route path="inbound" element={<Movements key="inbound" kind="inbound" />} />
         <Route path="outbound" element={<Movements key="outbound" kind="outbound" />} />
         <Route path="counts" element={<Counts />} />
