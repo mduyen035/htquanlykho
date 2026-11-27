@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useApp } from '../../app/context';
-import { proposalNames, statuses, type Proposal, type ProposalKind } from '../../domain/model';
+import { proposalNames, type Proposal, type ProposalKind } from '../../domain/model';
 import { stockOf } from '../../domain/rules';
 import {
   Badge,
@@ -183,19 +183,6 @@ export function ApprovalDetail({
       <Panel title="Lý do đề xuất">
         <p>{p.reason}</p>
       </Panel>
-      {p.decidedBy && (
-        <Panel title="Quyết định phê duyệt">
-          <Facts
-            columns={3}
-            items={[
-              ['Người phê duyệt', p.decidedBy],
-              ['Thời gian', dateTimeFmt(p.decidedAt!)],
-              ['Kết quả', statuses[p.status]],
-            ]}
-          />
-          <p>{p.decisionReason || 'Đồng ý đề xuất'}</p>
-        </Panel>
-      )}
       {p.status === 'pending' && (
         <div className="form-actions">
           <button className="danger filled" disabled={busy} onClick={() => setDecision('reject')}>
